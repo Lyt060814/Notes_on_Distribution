@@ -1,0 +1,302 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm, geometry}
+\geometry{a4paper, margin=1in}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1em}
+
+\begin{document}
+
+\title{Notes On Distributions}
+\date{\today}
+\maketitle
+
+\tableofcontents
+\newpage
+
+\section{Binomial Distribution}
+
+If $X \sim \text{Binomial}(n, p)$:
+\[
+P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}.
+\]
+
+
+\section{Exponential Distribution}
+
+
+Let $p(t)$ represent the probability of no events up to time $t$.
+
+For a small time increment $\mathrm{d}t$:
+\[
+p(t + \mathrm{d}t) = p(t) \cdot (1 - \lambda \mathrm{d}t).
+\]
+
+Rewriting the equation for $p(t)$:
+\[
+\frac{-\mathrm{d}p}{p} = \lambda \, \mathrm{d}t.
+\]
+
+Integrating both sides:
+\[
+\ln p = -\lambda t + C.
+\]
+
+Given $p(0) = 1$, we find:
+\[
+p(t) = e^{-\lambda t}.
+\]
+
+If $T \sim \text{Exp}(\lambda)$, the cumulative distribution function (CDF) is:
+\[
+P(T \leq t) = 1 - e^{-\lambda t}.
+\]
+
+The probability density function (PDF) is:
+\[
+f(t) = \frac{\mathrm{d}p}{\mathrm{d}t} = \lambda e^{-\lambda t}.
+\]
+
+
+\section{From Binomial Distribution to Poisson Distribution}
+
+
+Let $X$ represent the number of events in a fixed time interval t. Assume:
+\[
+t = N \cdot \tau \quad \text{and} \quad N \gg 1.
+\]
+
+For $X \sim \text{Binomial}(N, \frac{\lambda t}{N})$, the probability is:
+\[
+P(X = k) = \binom{N}{k} \left(\frac{\lambda t}{N}\right)^k \left(1 - \frac{\lambda t}{N}\right)^{N-k}.
+\]
+
+Using the binomial coefficient:
+\[
+\binom{N}{k} = \frac{N!}{k!(N-k)!},
+\]
+the expression becomes:
+\[
+P(X = k) = \frac{N!}{k! (N-k)!} \left(\frac{\lambda t}{N}\right)^k \left(1 - \frac{\lambda t}{N}\right)^{N-k}.
+\]
+
+For $N \gg k$, we approximate:
+\[
+P(X = k) = \frac{N^k}{k!} \left(\frac{\lambda t}{N}\right)^k \left(1 - \frac{\lambda t}{N}\right)^N.
+\]
+
+As $N \to \infty$, we use the limit $\left(1 - \frac{\lambda t}{N}\right)^N \to e^{-\lambda t}$:
+\[
+P(X = k) = \frac{(\lambda t)^k}{k!} e^{-\lambda t}.
+\]
+
+Thus, $P(X = k)$ corresponds to the probability mass function of a Poisson distribution:
+\[
+P(X = k) = \frac{(\lambda t)^k e^{-\lambda t}}{k!}.
+\]
+
+
+\section{From Exponential Distribution to Poisson Distribution}
+
+
+\subsection{Method: Multiple Integral}
+
+Assume that the time intervals between events are independent and follow an exponential distribution. Let $t_1, t_2, \dots, t_k$ denote the times of the $k$ events, and $t_{k+1}$ denote the time after the $k$th event. The condition is:
+\[
+t_1 + t_2 + \cdots + t_k < t_0,
+\]
+\[
+t_1 + t_2 + \cdots + t_k + t_{k+1} > t_0,
+\]
+\[
+\quad t_1, t_2, \dots, t_k > 0.
+\]
+
+The probability of exactly $k$ events occurring by time $t_0$ is:
+\[
+P(X(t_0) = k) ={\underbrace{\int \int \cdots \int}_{k+1}}_{t_0-t_{k+1}<t_1 + t_2 + \cdots + t_k < t_0}f(t_1) f(t_2) \cdots f(t_k) f(t_{k+1}) dt_1 dt_2 \cdots dt_k dt_{k+1},
+\]
+where $f(t) = \lambda e^{-\lambda t}$ is the probability density function of the exponential distribution.
+
+Substituting $f(t)$ into the equation:
+\[
+P(X(t_0) = k) = {\underbrace{\int \int \cdots \int}_{k+1}}_{t_0-t_{k+1}<t_1 + t_2 + \cdots + t_k < t_0}{\lambda}^{k+1} e^{-\lambda(t_1 + t_2 + \cdots + t_k + t_{k+1} )}dt_1 dt_2 \cdots dt_k dt_{k+1},
+\]
+
+Integrating $t_{k+1}$ first:
+\[
+P(X(t_0) = k) = {\underbrace{\int \int \cdots \int}_{k}}_{t_1 + t_2 + \cdots + t_k< t_0}{\lambda}^{k+1} e^{-\lambda(t_1 + t_2 + \cdots + t_k )}(\int_{t_0-(t_1 + t_2 + \cdots + t_k)}^\infty e^{-\lambda t_{k+1}}dt_{k+1})dt_1 dt_2 \cdots dt_k ,
+\]
+
+Simplify:
+\[
+P(X(t_0) = k) = {\underbrace{\int \int \cdots \int}_{k}}_{t_1 + t_2 + \cdots + t_k< t_0}\lambda^k e^{-\lambda t_0} dt_1 dt_2 \cdots dt_k.
+\]
+
+Or:
+\[
+P(X(t_0) = k) = \lambda^k e^{-\lambda t_0} \int_0^{t_0} \int_0^{t_0 - t_k} \cdots \int_0^{t_0 - t_k - \cdots - t_2} dt_1 dt_2 \cdots dt_k.
+\]
+
+
+Define:
+\[
+V_k(t_0) = \int_0^{t_0} \int_0^{t_0 - t_k} \cdots \int_0^{t_0 - t_k - \cdots - t_2} dt_1 dt_2 \cdots dt_k.
+\]
+
+For $V_k(t_0)$, we have:
+\[
+V_1(t_0) = \int_0^{t_0} dt_1 = \frac{t_0^1}{1!}.
+\]
+
+Assume the recursive relationship holds:
+\[
+V_k(t_0) = \int_0^{t_0} \int_0^{t_0 - t_k} \cdots \int_0^{t_0 - t_k - \cdots - t_2} dt_1 dt_2 \cdots dt_k = \frac{t_0^k}{k!}.
+\]
+
+Then for $V_{k+1}(t_0)$:
+\[
+V_{k+1}(t_0) = \int_0^{t_0} \int_0^{t_0 - t_{k+1}}\int_0^{t_0 - t_{k+1}-t_k} \cdots \int_0^{t_0 - t_{k+1} - \cdots - t_2} dt_1 dt_2 \cdots dt_k dt_{k+1}.
+\]
+
+Using the recursive property:
+\[
+V_{k+1}(t_0) = \int_0^{t_0} \left( \int_0^{t_0 - t_{k+1}}\int_0^{t_0 - t_{k+1}-t_k} \cdots \int_0^{t_0 - t_{k+1} - \cdots - t_2} dt_1 dt_2 \cdots dt_k\right) dt_{k+1}.
+\]
+
+Substituting the result for $V_k(t_0)$:
+\[
+V_{k+1}(t_0) = \int_0^{t_0} \frac{(t_0 - t_{k+1})^k}{k!} dt_{k+1}.
+\]
+
+Expanding:
+\[
+V_{k+1}(t_0) = \frac{1}{k!} \int_0^{t_0} (t_0 - t_{k+1})^k dt_{k+1}.
+\]
+
+Using the integral result:
+\[
+\int_0^{t_0} (t_0 - t_{k+1})^k dt_{k+1} = \frac{t_0^{k+1}}{k+1}.
+\]
+
+Thus:
+\[
+V_{k+1}(t_0) = \frac{t_0^{k+1}}{(k+1)!}.
+\]
+
+Substituting $V_k(t_0)$ into the probability formula:
+\[
+P(X(t_0) = k) = \lambda^k e^{-\lambda t_0} \cdot \frac{t_0^k}{k!}.
+\]
+
+Simplify:
+\[
+P(X(t_0) = k) = \frac{(\lambda t_0)^k}{k!} e^{-\lambda t_0}.
+\]
+
+This is the probability mass function of the Poisson distribution.
+
+\subsection{Method: Differential Equation}
+
+Let \( P(X(t) = k) = P_k(t) \). For \( k = 0 \), we have:
+\[
+P_0(t) = e^{-\lambda t}.
+\]
+
+For \( k \geq 1 \), the recursive relationship is:
+\[
+P_k(t + \Delta t) = P_k(t)(1 - \lambda \Delta t) + P_{k-1}(t)\lambda \Delta t.
+\]
+
+Taking the limit as \(\Delta t \to 0\), we obtain the differential equation:
+\[
+\frac{dP_k(t)}{dt} = \lambda P_{k-1}(t) - \lambda P_k(t).
+\]
+
+Multiplying through by \( e^{\lambda t} \), we get:
+\[
+\frac{d}{dt} \left( e^{\lambda t} P_k(t) \right) = \lambda e^{\lambda t} P_{k-1}(t).
+\]
+
+\subsubsection{Laplace Transform}
+
+Taking the Laplace transform of both sides:
+\[
+\mathcal{L} \left\{ \frac{d}{dt} \left( e^{\lambda t} P_k(t) \right) \right\} = s \mathcal{L} \left\{ e^{\lambda t} P_k(t) \right\} - P_k(0).
+\]
+
+Let:
+\[
+\tilde{P}_k(s) = \mathcal{L} \left\{ e^{\lambda t} P_k(t) \right\}.
+\]
+
+Then:
+\[
+s \tilde{P}_k(s) = \lambda \tilde{P}_{k-1}(s).
+\]
+
+Using the recursive relationship:
+\[
+\tilde{P}_k(s) = \frac{\lambda}{s} \tilde{P}_{k-1}(s).
+\]
+
+Iterating this relationship:
+\[
+\tilde{P}_k(s) = \frac{\lambda^k}{s^{k+1}}.
+\]
+
+Taking the inverse Laplace transform:
+\[
+P_k(t) e^{\lambda t} = \frac{\lambda^k t^k}{k!}.
+\]
+
+Thus:
+\[
+P_k(t) = \frac{(\lambda t)^k}{k!} e^{-\lambda t}.
+\]
+
+\subsubsection{Iteration}
+
+The solution can also be derived using an integral approach. Assume:
+\[
+P_k(t) = e^{-\lambda t} \left( \int e^{\lambda t} \lambda P_{k-1}(t) dt + C \right).
+\]
+
+Using the initial condition \( P_k(0) = 0 \), we find \( C = 0 \). Thus:
+\[
+P_k(t) = e^{-\lambda t} \int_0^t e^{\lambda t'} \lambda P_{k-1}(t') dt'.
+\]
+
+% 描述第一步
+The probability \( P_k(t_1) \) is expressed as a product of integrals:
+\[
+P_k(t) = \left(e^{-\lambda t_1} \int_0^{t_1} \lambda e^{\lambda t_2} dt_2 \right)
+\left(  e^{-\lambda t_2}\int_0^{t_2} \lambda e^{\lambda t_3} dt_3 \right)
+\cdots
+\left( e^{-\lambda t_k} \int_0^{t_{k}} \lambda e^{\lambda t_{k+1}} P_0(t_{k+1}) dt_{k+1} \right)
+\]
+
+% 描述第二步
+Simplifying the integrals, we get:
+\[
+P_k(t_1) = \lambda^k e^{-\lambda t_1}  \int_0^{t_1} \int_0^{t_2} \cdots \int_0^{t_{k}} dt_{k+1} \, dt_{k} \cdots dt_2
+\]
+
+% 描述第三步
+Using the properties of nested integrals, this can be further simplified:
+\begin{align*}
+P_k(t_1) &= \lambda^k e^{-\lambda t_1} \int_0^{t_1} \int_0^{t_2} \cdots \int_0^{t_{k-1}} t_{k} dt_{k} \, dt_{k-1} \cdots dt_2\\
+&= \lambda^k e^{-\lambda t_1} \int_0^{t_1} \int_0^{t_2} \cdots \int_0^{t_{k-2}} \frac{1}{2}t_{k-1}^2  dt_{k-1} \,dt_{t-2} \cdots dt_2
+\end{align*}
+% 描述第四步
+Finally, the result is:
+\[
+P_k(t_1) = \frac{(\lambda t_1)^k}{k!} e^{-\lambda t_1}
+\]
+
+% 描述最终结论
+Thus, the probability mass function of the Poisson process is:
+\[
+P(X(t) = k) = \frac{(\lambda t)^k}{k!} e^{-\lambda t}
+\]
+
+\end{document}
